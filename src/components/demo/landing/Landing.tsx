@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Play, Send, Sparkles } from "lucide-react";
+import { ArrowRight, CirclePlay, Play, Send, Sparkles } from "lucide-react";
 import { ThemeToggle, PermMark } from "../ui";
 import { Preview } from "./Preview";
 import { TrilytLogo } from "../Brand";
@@ -45,10 +45,50 @@ function Hero() {
           <Link href="/demo/app" className="btn btn-lg">Open the console <ArrowRight size={14} /></Link>
           <Link href="/demo/enquiry" className="btn btn-ghost btn-lg">Send an enquiry</Link>
         </div>
+        <a href="#video" onClick={watchFilm} className="mt-4 flex w-fit items-center gap-1.5 text-[14px] font-medium text-[var(--d-accent-ink)] underline-offset-2 hover:underline"><CirclePlay size={16} /> Watch the 1:29 video</a>
         <p className="mt-3 text-[12.5px] text-[var(--d-ink-3)]">Sample data for a fictional operator, Himalayan Trails Co. Nothing is sent anywhere.</p>
       </div>
       <div className="mt-12 hidden md:block"><Preview /></div>
       <div className="mt-10 md:hidden"><Link href="/demo/app" className="card block p-4 text-[14px]">Open the console on a laptop to see the full product. The booking pages work on a phone.</Link></div>
+    </section>
+  );
+}
+
+/** The hero's watch link: brings the film into view and starts it with sound, since the click is the gesture browsers ask for. */
+function watchFilm(e: React.MouseEvent<HTMLAnchorElement>) {
+  const v = document.getElementById("film");
+  if (!(v instanceof HTMLVideoElement)) return;
+  e.preventDefault();
+  v.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+  v.play().catch(() => {});
+}
+
+/**
+ * The 1:29 film from the ads: the product end to end, Hindi voiceover, subtitles burned in.
+ * Nothing but the poster loads until someone presses play.
+ */
+function Film() {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [started, setStarted] = useState(false);
+  const play = () => { setStarted(true); ref.current?.play().catch(() => {}); };
+  return (
+    <section id="video" className="mx-auto max-w-[1120px] px-4 py-20 lg:px-6">
+      <p className="eyebrow">Trilyt in 90 seconds</p>
+      <h2 className="mt-2 max-w-[640px] text-[28px] font-semibold leading-tight tracking-[-0.02em] sm:text-[34px]">Still chasing balances on WhatsApp? Here&apos;s what replaces it.</h2>
+      <p className="mt-3 max-w-[640px] text-[15px] leading-relaxed text-[var(--d-ink-2)]">A trip drafted by Trilyt AI, bookings from every channel, reminders that go out on their own, money straight to your Razorpay account, the manifest on the guide&apos;s phone and refunds when a trip is called off. The whole product, in the order an operator meets it.</p>
+      <div className="frame relative mt-8 aspect-video">
+        <video ref={ref} id="film" src="/video/trilyt-for-operators.mp4" poster="/images/demo/video-poster.jpg" preload="none" playsInline controls={started} onPlay={() => setStarted(true)} className="absolute inset-0 h-full w-full bg-black object-cover" aria-label="Trilyt for operators in 90 seconds, Hindi voiceover with subtitles" />
+        {!started && (
+          <button type="button" onClick={play} aria-label="Play the 1:29 video" className="group absolute inset-0">
+            {/* Bottom left, clear of the wordmark at the centre of the poster. */}
+            <span className="absolute bottom-2.5 left-2.5 flex items-center gap-1.5 rounded-full bg-[var(--d-accent)] py-0.5 pl-0.5 pr-3 text-[12.5px] font-medium text-white shadow-[0_8px_24px_rgba(0,0,0,.35)] transition-transform group-hover:scale-[1.03] sm:bottom-5 sm:left-5 sm:gap-2.5 sm:py-1.5 sm:pl-1.5 sm:pr-4 sm:text-[14.5px]">
+              <span className="grid h-6 w-6 place-items-center rounded-full bg-white/20 sm:h-8 sm:w-8"><Play size={13} fill="currentColor" className="ml-0.5" /></span>
+              Watch the video <span className="tnum text-white/75">1:29</span>
+            </span>
+          </button>
+        )}
+      </div>
+      <p className="mt-3 text-[12.5px] text-[var(--d-ink-3)]">Hindi voiceover with subtitles on screen.</p>
     </section>
   );
 }
@@ -221,6 +261,7 @@ export function Landing() {
     <div className="min-h-dvh">
       <Nav />
       <Hero />
+      <Film />
       <AI />
       <Week />
       <Roles />
